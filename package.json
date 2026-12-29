@@ -1,0 +1,24 @@
+{
+  "name": "rota38-kayseri",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Rota38 — Kayseri Gerçek Zamanlı Ulaşım Yardımcı Uygulaması",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix server run build && npm --prefix client run build",
+    "test": "npm --prefix server test",
+    "sync:seed": "npm --prefix server run sync:seed"
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.7.2",
+    "@capacitor/haptics": "^8.0.3",
+    "@capacitor/ios": "^8.7.2",
+    "@capacitor/status-bar": "^8.0.6"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.2",
+    "typescript": "^7.1.2"
+  }
+}

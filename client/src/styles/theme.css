@@ -1,0 +1,431 @@
+@import "tailwindcss";
+@import "maplibre-gl/dist/maplibre-gl.css";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ==========================================================================
+   ROTA38 V2 DESIGN TOKENS — ROTRI x PERON x KAYSERI / ERCIYES SOUL
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+  /* Native + Web Safe-Area Tokens (Dynamic Island, Notch & Home Indicator safe!) */
+  --safe-top: max(env(safe-area-inset-top, 0px), var(--native-safe-top, 0px));
+  --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--native-safe-bottom, 0px));
+  --safe-left: max(env(safe-area-inset-left, 0px), var(--native-safe-left, 0px));
+  --safe-right: max(env(safe-area-inset-right, 0px), var(--native-safe-right, 0px));
+
+  /* Warm Architectural Daylight (Rotri Paper + Kayseri Travertine) */
+  --bg-canvas: #f5f6f8;
+  --bg-surface: rgba(255, 255, 255, 0.94);
+  --bg-card: #ffffff;
+  --bg-subtle: #ebedf2;
+  --bg-elevated: rgba(255, 255, 255, 0.88);
+
+  --ink-primary: #0d1016;
+  --ink-secondary: #3a414d;
+  --ink-muted: #7a8394;
+
+  --border-hairline: rgba(13, 16, 22, 0.085);
+  --border-strong: rgba(13, 16, 22, 0.18);
+  --specular-top: rgba(255, 255, 255, 0.96);
+
+  /* Brand & Semantic Jewel Accents */
+  --erciyes-amber: #ffb300;
+  --amber-ink: #b45309;
+  --erciyes-amber-soft: rgba(255, 179, 0, 0.16);
+  --accent-primary: #1f6fb2;
+  --accent-contrast: #ffffff;
+  --live-green: #18a957;
+  --live-green-soft: rgba(24, 169, 87, 0.14);
+  --track-blue: #4c82f7;
+  --warn-amber: #d97706;
+  --warn-amber-soft: rgba(255, 171, 64, 0.18);
+  --danger-red: #ff3b4d;
+  --danger-red-soft: rgba(255, 59, 77, 0.12);
+
+  /* Analog Passport Tokens */
+  --passport-navy: #182a5e;
+  --passport-parchment: #ebe4d4;
+  --passport-ink: #1e2433;
+
+  --shadow-sheet:
+    0 24px 60px -12px rgba(13, 16, 22, 0.16),
+    0 8px 20px -6px rgba(13, 16, 22, 0.08),
+    inset 0 1px 0 var(--specular-top);
+  --shadow-pill:
+    0 10px 26px -6px rgba(13, 16, 22, 0.14),
+    0 2px 6px rgba(13, 16, 22, 0.06),
+    inset 0 1px 0 var(--specular-top);
+  --shadow-card: 0 3px 12px rgba(13, 16, 22, 0.05), 0 1px 2px rgba(13, 16, 22, 0.03);
+}
+
+.dark {
+  color-scheme: dark;
+  /* Vibrant Midnight-Sapphire & Electric Erciyes Night Canvas */
+  --bg-canvas: #080c18;
+  --bg-surface: rgba(17, 25, 46, 0.94);
+  --bg-card: #131b31;
+  --bg-subtle: #1d2847;
+  --bg-elevated: rgba(13, 20, 38, 0.9);
+
+  --ink-primary: #f8faff;
+  --ink-secondary: #cbd5f5;
+  --ink-muted: #8fa3cf;
+
+  --border-hairline: rgba(148, 179, 255, 0.16);
+  --border-strong: rgba(148, 179, 255, 0.32);
+  --specular-top: rgba(196, 218, 255, 0.2);
+
+  --erciyes-amber: #ffc42e;
+  --amber-ink: #ffd15c;
+  --erciyes-amber-soft: rgba(255, 196, 46, 0.2);
+  --accent-primary: #3b82f6;
+  --accent-contrast: #ffffff;
+  --live-green: #22e58b;
+  --live-green-soft: rgba(34, 229, 139, 0.2);
+  --track-blue: #60a5fa;
+  --warn-amber: #ffab2e;
+  --warn-amber-soft: rgba(255, 171, 46, 0.22);
+  --danger-red: #ff4d6a;
+  --danger-red-soft: rgba(255, 77, 106, 0.22);
+
+  --shadow-sheet:
+    0 28px 68px -10px rgba(3, 7, 18, 0.82),
+    0 8px 26px rgba(15, 36, 84, 0.45),
+    inset 0 1px 0 var(--specular-top);
+  --shadow-pill:
+    0 12px 32px -4px rgba(3, 7, 18, 0.68),
+    0 2px 12px rgba(59, 130, 246, 0.18),
+    inset 0 1px 0 var(--specular-top);
+  --shadow-card:
+    0 8px 24px rgba(3, 8, 22, 0.46),
+    inset 0 1px 0 rgba(196, 218, 255, 0.1);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  letter-spacing: -0.012em;
+}
+
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+.font-mono-num {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Layered Frosted Glass & Tactile Cards */
+.liquid-glass {
+  background: var(--bg-elevated);
+  backdrop-filter: blur(26px) saturate(185%);
+  -webkit-backdrop-filter: blur(26px) saturate(185%);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--shadow-pill);
+}
+
+.liquid-glass-sheet {
+  background: var(--bg-elevated);
+  backdrop-filter: blur(34px) saturate(190%);
+  -webkit-backdrop-filter: blur(34px) saturate(190%);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--shadow-sheet);
+}
+
+.liquid-glass-chip {
+  background: var(--bg-elevated);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid var(--border-hairline);
+}
+
+/* Apple iOS 26 Optical Liquid Glass Draggable Tab Bar */
+.apple-liquid-glass-bar {
+  backdrop-filter: blur(42px) saturate(215%);
+  -webkit-backdrop-filter: blur(42px) saturate(215%);
+  transition: box-shadow 220ms ease;
+}
+
+.apple-liquid-dark {
+  background: linear-gradient(
+    180deg,
+    rgba(24, 36, 68, 0.84) 0%,
+    rgba(12, 19, 38, 0.92) 100%
+  );
+  border: 1px solid rgba(148, 179, 255, 0.26);
+  box-shadow:
+    0 18px 44px -10px rgba(3, 7, 18, 0.78),
+    0 0 24px -6px rgba(59, 130, 246, 0.22),
+    inset 0 1px 0.5px rgba(205, 224, 255, 0.28),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.45);
+}
+
+.apple-liquid-light {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(238, 241, 248, 0.86) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 16px 36px -10px rgba(13, 16, 22, 0.18),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
+    inset 0 -1px 2px rgba(13, 16, 22, 0.08);
+}
+
+.apple-liquid-lens {
+  backdrop-filter: blur(22px) saturate(230%) brightness(1.12);
+  -webkit-backdrop-filter: blur(22px) saturate(230%) brightness(1.12);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.08) 52%,
+    rgba(255, 179, 0, 0.14) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow:
+    0 10px 24px -6px rgba(0, 0, 0, 0.35),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.48),
+    inset 0 -1px 2px rgba(255, 179, 0, 0.18);
+  transition: box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.apple-liquid-light .apple-liquid-lens {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(247, 249, 253, 0.84) 60%,
+    rgba(255, 179, 0, 0.14) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.98);
+  box-shadow:
+    0 8px 20px -4px rgba(13, 16, 22, 0.14),
+    inset 0 1px 1px rgba(255, 255, 255, 1);
+}
+
+.apple-liquid-lens-active {
+  border-color: rgba(255, 179, 0, 0.65) !important;
+  box-shadow:
+    0 16px 32px -6px rgba(255, 179, 0, 0.28),
+    inset 0 2px 2px rgba(255, 255, 255, 0.65),
+    inset 0 -2px 6px rgba(255, 179, 0, 0.28) !important;
+}
+
+.tactile-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--shadow-card);
+  transition:
+    border-color 180ms ease,
+    box-shadow 200ms ease,
+    transform 200ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.tactile-card:hover {
+  border-color: var(--border-strong);
+}
+
+/* Peron Honest Live vs. Predicted Visual Encoding */
+.eta-live-pill {
+  border: 1.5px solid var(--live-green);
+  background: var(--live-green-soft);
+  color: var(--live-green);
+}
+
+.eta-sched-pill {
+  border: 1.5px dashed var(--border-strong);
+  background: transparent;
+  color: var(--ink-secondary);
+}
+
+/* Subtle Seljuk 8-Pointed Geometric Guilloché Pattern (Passport & Heritage Cards) */
+.seljuk-guilloche {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23FFB300' stroke-opacity='0.14' stroke-width='0.8'%3E%3Cpolygon points='28,4 35,21 52,28 35,35 28,52 21,35 4,28 21,21'/%3E%3Crect x='14' y='14' width='28' height='28' transform='rotate(45 28 28)'/%3E%3Ccircle cx='28' cy='28' r='6'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 56px 56px;
+}
+
+.rota-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+.rota-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.rota-scroll::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+.rota-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ==========================================================================
+   SIGNATURE ANIMATIONS (PERON SOLARI FLAP + ROTRI OVERSHOOT + LIVE RADAR)
+   ========================================================================== */
+
+@keyframes solariFlap {
+  0% {
+    transform: perspective(220px) rotateX(88deg);
+    filter: brightness(1.38);
+    opacity: 0.35;
+  }
+  52% {
+    transform: perspective(220px) rotateX(-12deg);
+    filter: brightness(1.12);
+    opacity: 1;
+  }
+  100% {
+    transform: perspective(220px) rotateX(0deg);
+    filter: brightness(1);
+    opacity: 1;
+  }
+}
+
+.solari-flap-cell {
+  animation: solariFlap 420ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  transform-origin: center center;
+  backface-visibility: hidden;
+}
+
+@keyframes rotaRadar {
+  0% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(2.9);
+    opacity: 0;
+  }
+}
+
+@keyframes shimmerSlide {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes walkDash {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 0 18px;
+  }
+}
+
+.live-radar-ring {
+  animation: rotaRadar 2.1s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.shimmer-block {
+  background: linear-gradient(
+    90deg,
+    var(--bg-subtle) 25%,
+    var(--border-hairline) 50%,
+    var(--bg-subtle) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmerSlide 1.4s ease-in-out infinite;
+}
+
+.walk-rail-animated {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--track-blue) 0px,
+    var(--track-blue) 4px,
+    transparent 4px,
+    transparent 9px
+  );
+  background-size: 2px 18px;
+  animation: walkDash 1.1s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .solari-flap-cell,
+  .live-radar-ring,
+  .shimmer-block,
+  .walk-rail-animated {
+    animation: none;
+  }
+}
+
+/* MapLibre Popup & Control Styling */
+.maplibregl-popup-content {
+  background: var(--bg-elevated) !important;
+  backdrop-filter: blur(22px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(190%) !important;
+  color: var(--ink-primary) !important;
+  border: 1px solid var(--border-hairline) !important;
+  border-radius: 18px !important;
+  padding: 12px 14px !important;
+  box-shadow: var(--shadow-pill) !important;
+  font-family: 'Plus Jakarta Sans', sans-serif !important;
+}
+.maplibregl-popup-tip {
+  border-top-color: var(--bg-surface) !important;
+  border-bottom-color: var(--bg-surface) !important;
+}
+.maplibregl-ctrl-group {
+  background: var(--bg-elevated) !important;
+  backdrop-filter: blur(20px) !important;
+  border: 1px solid var(--border-hairline) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--shadow-pill) !important;
+  overflow: hidden;
+}
+.maplibregl-ctrl-group button {
+  width: 34px !important;
+  height: 34px !important;
+}
+.dark .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
+  filter: invert(0.92);
+}
+
+/* Keep MapLibre controls cleanly framed on both Desktop & Mobile */
+@media (min-width: 768px) {
+  .maplibregl-ctrl-bottom-left {
+    left: 448px !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .maplibregl-ctrl-bottom-right {
+    display: none !important;
+  }
+  .maplibregl-ctrl-bottom-left {
+    display: none !important;
+  }
+}
