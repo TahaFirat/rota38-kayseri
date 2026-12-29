@@ -53,9 +53,9 @@ jobs:
 
       - name: Install dependencies, build client bundle & sync Capacitor iOS
         run: |
+          rm -f package-lock.json client/package-lock.json
           npm install
-          npm --prefix client install
-          npm --prefix client run build
+          (cd client && npm install && npm run build)
           npx cap sync ios
 
       - name: Verify iOS Store Pre-Flight Audit (AppIcon RGB, Info.plist, PrivacyInfo)

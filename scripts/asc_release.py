@@ -74,7 +74,7 @@ def ensure_editable_version(token: str, app_id: str, marketing_version: str) -> 
         if v_str == marketing_version and state == "WAITING_FOR_REVIEW":
             cancel_active_review_if_needed(token, app_id)
             return ver["id"]
-        if v_str == marketing_version and state in editable:
+        if state in editable:
             return ver["id"]
 
     created = asc_req(
