@@ -22,6 +22,21 @@ import requests
 ASC_API = "https://api.appstoreconnect.apple.com/v1"
 
 
+def normalize_p8_pem(raw: str) -> str:
+    text = raw.strip().replace("\\n", "\n")
+    if "BEGIN" not in text:
+        try:
+            decoded = base64.b64decode(re.sub(r"\s+", "", text)).decode("utf-8")
+            if "BEGIN" in decoded:
+                text = decoded
+        except Exception:
+            pass
+    body = re.sub(r"-----[^-]+-----", "", text)
+    body = re.sub(r"\s+", "", body)
+    lines = [body[i : i + 64] for i in range(0, len(body), 64)]
+    return "-----BEGIN PRIVATE KEY-----\n" + "\n".join(lines) + "\n-----END PRIVATE KEY-----\n"
+
+
 def make_jwt(key_id: str, issuer_id: str, private_key_pem: str) -> str:
     now = int(time.time())
     payload = {
@@ -32,7 +47,7 @@ def make_jwt(key_id: str, issuer_id: str, private_key_pem: str) -> str:
     }
     token = jwt.encode(
         payload,
-        private_key_pem,
+        normalize_p8_pem(private_key_pem),
         algorithm="ES256",
         headers={"kid": key_id, "typ": "JWT"},
     )

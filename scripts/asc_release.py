@@ -4,6 +4,7 @@ Rota38 — App Store Connect Automatic Version Management & Review Submission.
 """
 
 import argparse
+import base64
 import os
 import re
 import sys
@@ -18,6 +19,21 @@ ASC_API = "https://api.appstoreconnect.apple.com/v1"
 PBXPROJ_PATH = Path(__file__).resolve().parent.parent / "ios" / "App" / "App.xcodeproj" / "project.pbxproj"
 
 
+def normalize_p8_pem(raw: str) -> str:
+    text = raw.strip().replace("\\n", "\n")
+    if "BEGIN" not in text:
+        try:
+            decoded = base64.b64decode(re.sub(r"\s+", "", text)).decode("utf-8")
+            if "BEGIN" in decoded:
+                text = decoded
+        except Exception:
+            pass
+    body = re.sub(r"-----[^-]+-----", "", text)
+    body = re.sub(r"\s+", "", body)
+    lines = [body[i : i + 64] for i in range(0, len(body), 64)]
+    return "-----BEGIN PRIVATE KEY-----\n" + "\n".join(lines) + "\n-----END PRIVATE KEY-----\n"
+
+
 def read_marketing_version() -> str:
     text = PBXPROJ_PATH.read_text(encoding="utf-8")
     matches = re.findall(r"MARKETING_VERSION\s*=\s*([0-9]+\.[0-9]+(?:\.[0-9]+)?)\s*;", text)
@@ -27,7 +43,7 @@ def read_marketing_version() -> str:
 def make_jwt(key_id: str, issuer_id: str, private_key_pem: str) -> str:
     now = int(time.time())
     payload = {"iss": issuer_id, "iat": now - 10, "exp": now + 15 * 60, "aud": "appstoreconnect-v1"}
-    token = jwt.encode(payload, private_key_pem, algorithm="ES256", headers={"kid": key_id, "typ": "JWT"})
+    token = jwt.encode(payload, normalize_p8_pem(private_key_pem), algorithm="ES256", headers={"kid": key_id, "typ": "JWT"})
     return token if isinstance(token, str) else token.decode("utf-8")
 
 
