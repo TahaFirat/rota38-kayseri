@@ -96,7 +96,7 @@ def get_local_keychain_sha1s() -> Set[str]:
         return set()
 
 
-def find_distribution_cert_id(token: str) -> str:
+def find_distribution_cert(token: str) -> tuple[str, str]:
     data = asc_request("GET", "/certificates?limit=100", token)
     candidates = [
         c
@@ -104,7 +104,7 @@ def find_distribution_cert_id(token: str) -> str:
         if c.get("attributes", {}).get("certificateType", "") in ("DISTRIBUTION", "IOS_DISTRIBUTION")
     ]
     if not candidates:
-        raise RuntimeError("No active Apple Distribution certificate found in App Store Connect.")
+        raise RuntimeError("No active Apple/iOS Distribution certificate found in App Store Connect.")
 
     local_sha1s = get_local_keychain_sha1s()
     if local_sha1s:
@@ -114,13 +114,15 @@ def find_distribution_cert_id(token: str) -> str:
                 continue
             sha1 = hashlib.sha1(base64.b64decode(content_b64)).hexdigest().upper()
             if sha1 in local_sha1s:
-                print(f"[ASC] Matched EXACT Keychain Distribution Certificate: {cert['id']} (sha1={sha1})")
-                return cert["id"]
+                ctype = cert.get("attributes", {}).get("certificateType", "DISTRIBUTION")
+                print(f"[ASC] Matched EXACT Keychain Distribution Certificate: {cert['id']} (type={ctype}, sha1={sha1})")
+                return cert["id"], ctype
 
     candidates.sort(key=lambda c: c.get("attributes", {}).get("expirationDate", ""), reverse=True)
     chosen = candidates[0]
-    print(f"[ASC] Selected Distribution Certificate (fallback): {chosen['id']}")
-    return chosen["id"]
+    ctype = chosen.get("attributes", {}).get("certificateType", "DISTRIBUTION")
+    print(f"[ASC] Selected Distribution Certificate (fallback): {chosen['id']} (type={ctype})")
+    return chosen["id"], ctype
 
 
 def ensure_app_store_profile(token: str, bundle_id_resource: str, cert_id: str, profile_name: str) -> bytes:
@@ -183,7 +185,8 @@ def main() -> None:
 
     token = make_jwt(key_id, issuer_id, private_key)
     bundle_res_id = ensure_bundle_id(token, bundle_id, app_name)
-    cert_id = find_distribution_cert_id(token)
+    cert_id, cert_type = find_distribution_cert(token)
+    signing_identity = "iPhone Distribution" if cert_type == "IOS_DISTRIBUTION" else "Apple Distribution"
     profile_bytes = ensure_app_store_profile(token, bundle_res_id, cert_id, f"{bundle_id} AppStore CI")
 
     profile_plist = decode_mobileprovision(profile_bytes)
@@ -201,7 +204,7 @@ def main() -> None:
         "method": "app-store",
         "signingStyle": "manual",
         "teamID": team_id,
-        "signingCertificate": "Apple Distribution",
+        "signingCertificate": signing_identity,
         "stripSwiftSymbols": True,
         "uploadSymbols": True,
         "compileBitcode": False,
@@ -210,7 +213,7 @@ def main() -> None:
     export_plist_path.parent.mkdir(parents=True, exist_ok=True)
     with export_plist_path.open("wb") as f:
         plistlib.dump(export_options, f)
-    print(f"[ASC] Generated {export_plist_path} (teamID={team_id}, profile={name})")
+    print(f"[ASC] Generated {export_plist_path} (teamID={team_id}, cert={signing_identity}, profile={name})")
 
     gh_env: Optional[str] = os.environ.get("GITHUB_ENV")
     if gh_env:
@@ -232,13 +235,13 @@ def main() -> None:
         block = pbx_text[idx:block_end]
         block = block.replace("CODE_SIGN_STYLE = Automatic;", "CODE_SIGN_STYLE = Manual;")
         injection = (
-            f'\n\t\t\t\tCODE_SIGN_IDENTITY = "Apple Distribution";'
+            f'\n\t\t\t\tCODE_SIGN_IDENTITY = "{signing_identity}";'
             f"\n\t\t\t\tDEVELOPMENT_TEAM = {team_id};"
             f'\n\t\t\t\tPROVISIONING_PROFILE_SPECIFIER = "{name}";'
         )
         block = block.replace("CODE_SIGN_STYLE = Manual;", "CODE_SIGN_STYLE = Manual;" + injection, 1)
         pbx_path.write_text(pbx_text[:idx] + block + pbx_text[block_end:], encoding="utf-8")
-        print(f"[ASC] Patched App target Release signing in {pbx_path}")
+        print(f"[ASC] Patched App target Release signing in {pbx_path} ({signing_identity})")
 
 
 if __name__ == "__main__":
