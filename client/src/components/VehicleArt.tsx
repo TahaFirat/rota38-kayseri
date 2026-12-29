@@ -1,5 +1,3 @@
-import { motion } from 'framer-motion';
-
 export const STUDIO_3D_ASSETS = {
   tramIso: '/assets/3d/tram-iso.webp',
   tramSide: '/assets/3d/tram-side.webp',
@@ -46,10 +44,7 @@ export function getLandmark3DAsset(id: string): string {
   return LANDMARK_3D_ASSET_MAP[id] ?? STUDIO_3D_ASSETS.kayseriKalesi;
 }
 
-/**
- * Crisp Studio 3D isometric miniature vehicle/landmark cutouts
- * (Rotri-grade pre-rendered .webp with zero WebGL overhead).
- */
+/** Crisp 60fps Studio 3D miniature badge (zero heavy CSS drop-shadow filter repaints!) */
 export function KayseriVehicleBadge3D({
   kind,
   className = 'w-11 h-11',
@@ -66,14 +61,14 @@ export function KayseriVehicleBadge3D({
           alt="Kayseray"
           decoding="async"
           draggable={false}
-          className="absolute -left-0.5 top-0 w-[72%] h-[72%] object-contain drop-shadow-[0_4px_8px_rgba(0,0,0,0.34)]"
+          className="absolute -left-0.5 top-0 w-[72%] h-[72%] object-contain"
         />
         <img
           src={STUDIO_3D_ASSETS.busIso}
           alt="Kayseri Otobüs"
           decoding="async"
           draggable={false}
-          className="absolute -right-0.5 bottom-0 w-[74%] h-[74%] object-contain drop-shadow-[0_5px_10px_rgba(0,0,0,0.42)]"
+          className="absolute -right-0.5 bottom-0 w-[74%] h-[74%] object-contain"
         />
       </div>
     );
@@ -94,17 +89,14 @@ export function KayseriVehicleBadge3D({
       alt={alt}
       decoding="async"
       draggable={false}
-      className={`object-contain select-none drop-shadow-[0_6px_12px_rgba(0,0,0,0.34)] ${className}`}
+      className={`object-contain select-none ${className}`}
     />
   );
 }
 
-/**
- * Studio 3D transparent isometric vehicle thumbnail for Route Cards & Kayseray Hero Bento.
- */
+/** Lightweight 60fps Studio 3D vehicle thumbnail (zero infinite JS loops!) */
 export function StudioVehicleThumb({
   mode,
-  moving = false,
   className = 'w-14 h-12',
 }: {
   mode: 'TRAMVAY' | 'BUS';
@@ -113,21 +105,17 @@ export function StudioVehicleThumb({
 }) {
   const src = mode === 'TRAMVAY' ? STUDIO_3D_ASSETS.tramIso : STUDIO_3D_ASSETS.busIso;
   return (
-    <motion.img
+    <img
       src={src}
-      alt={mode === 'TRAMVAY' ? 'Kayseray 3D' : 'Kayseri Otobüs 3D'}
+      alt={mode === 'TRAMVAY' ? 'Kayseray' : 'Kayseri Otobüs'}
       decoding="async"
       draggable={false}
-      animate={moving ? { y: [0, -2, 0] } : { y: 0 }}
-      transition={moving ? { duration: 3.4, repeat: Infinity, ease: 'easeInOut' } : undefined}
-      className={`object-contain select-none drop-shadow-[0_8px_14px_rgba(0,0,0,0.36)] ${className}`}
+      className={`object-contain select-none ${className}`}
     />
   );
 }
 
-/**
- * Studio 3D Kayseri Cultural Landmark Sculpture (transparent .webp on subtle pedestal glow).
- */
+/** Studio 3D Kayseri Cultural Landmark Sculpture */
 export function StudioLandmarkArt({
   landmarkId,
   alt,
@@ -142,67 +130,53 @@ export function StudioLandmarkArt({
       src={getLandmark3DAsset(landmarkId)}
       alt={alt}
       decoding="async"
+      loading="lazy"
       draggable={false}
-      className={`object-contain select-none drop-shadow-[0_8px_16px_rgba(0,0,0,0.36)] transition-transform duration-300 group-hover:scale-105 ${className}`}
+      className={`object-contain select-none ${className}`}
     />
   );
 }
 
-/**
- * Panoramic Studio 3D Kayseri + Erciyes Loading Banner with serene gliding bus miniature.
- */
+/** Silky GPU-composited Loading Banner with soft fade-in/fade-out gliding Kayseri bus */
 export function AnimatedRouteLoader({
-  label = 'En akıllı Kayseri rotası hesaplanıyor...',
-  isDark = true,
+  label = 'Rota hesaplanıyor...',
+  isDark = false,
 }: {
   label?: string;
   isDark?: boolean;
 }) {
   const diorama = isDark ? STUDIO_3D_ASSETS.kayseriNight : STUDIO_3D_ASSETS.kayseriDay;
   return (
-    <div className="relative overflow-hidden rounded-3xl tactile-card p-3 space-y-2.5">
-      <div className="relative h-28 rounded-2xl overflow-hidden border border-[var(--border-hairline)]">
+    <div className="relative overflow-hidden rounded-3xl tactile-card p-3 space-y-2">
+      <div className="relative h-24 rounded-2xl overflow-hidden border border-[var(--border-hairline)]">
         <img
           src={diorama}
-          alt="Kayseri Erciyes Panorama"
-          className="absolute inset-0 w-full h-full object-cover object-center scale-105"
+          alt="Kayseri Erciyes"
+          decoding="async"
+          className="absolute inset-0 w-full h-full object-cover object-center"
         />
         <div
           className="absolute inset-0"
           style={{
             background: isDark
               ? 'linear-gradient(180deg, rgba(11,13,18,0.18) 0%, rgba(11,13,18,0.78) 100%)'
-              : 'linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(15,23,42,0.58) 100%)',
+              : 'linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(15,23,42,0.56) 100%)',
           }}
         />
-        <div className="absolute bottom-3 left-3 right-3 h-1 rounded-full bg-white/25 overflow-hidden">
-          <motion.div
-            className="h-full w-1/3 rounded-full bg-gradient-to-r from-transparent via-[#FFB300] to-transparent"
-            animate={{ x: ['-100%', '340%'] }}
-            transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
-          />
+        <div className="absolute bottom-2.5 left-3 right-3 h-1 rounded-full bg-white/30" />
+        <div className="rota-vehicle-track pointer-events-none absolute inset-x-0 bottom-2.5 h-12 overflow-hidden">
+          <div className="rota-vehicle-glide-fast absolute inset-x-0 bottom-0">
+            <img
+              src={STUDIO_3D_ASSETS.busSide}
+              alt="Kayseri Otobüsü"
+              draggable={false}
+              className="rota-vehicle-bob h-10 w-auto object-contain"
+            />
+          </div>
         </div>
-        <motion.div
-          className="absolute bottom-2.5 flex items-end"
-          initial={{ left: '-30%', opacity: 0 }}
-          animate={{ left: ['-30%', '108%'], opacity: [0, 1, 1, 0] }}
-          transition={{
-            left: { duration: 4.8, repeat: Infinity, repeatType: 'loop', ease: 'linear' },
-            opacity: { duration: 4.8, times: [0, 0.1, 0.86, 1], repeat: Infinity, repeatType: 'loop', ease: 'linear' },
-          }}
-        >
-          <motion.img
-            src={STUDIO_3D_ASSETS.busSide}
-            alt="Kayseri Otobüsü"
-            draggable={false}
-            animate={{ y: [0, -1.6, 0], rotate: [0, -0.5, 0.3, 0] }}
-            transition={{ duration: 1.3, repeat: Infinity, ease: 'easeInOut' }}
-            className="h-10 w-auto object-contain drop-shadow-[0_6px_12px_rgba(0,0,0,0.55)]"
-          />
-        </motion.div>
       </div>
       <div className="flex items-center justify-center gap-2 text-xs font-extrabold text-[var(--ink-secondary)]">
-        <span className="w-2 h-2 rounded-full bg-[#FFB300] animate-ping" />
+        <span className="w-2 h-2 rounded-full bg-[#FFB300]" />
         <span>{label}</span>
       </div>
     </div>

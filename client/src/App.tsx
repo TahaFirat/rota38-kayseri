@@ -53,7 +53,9 @@ type SheetDetent = 'peek' | 'half' | 'full';
 
 export function App() {
   const [tab, setTab] = useState<NavTab>('plan');
-  const [viewMode, setViewMode] = useState<'2d' | '3d'>('3d');
+  const [viewMode, setViewMode] = useState<'2d' | '3d'>(() =>
+    typeof window !== 'undefined' && window.innerWidth < 768 ? '2d' : '3d',
+  );
   const [isDark, setIsDark] = useState(false);
   const [clock, setClock] = useState(getKayseriClock());
   const [sheetDetent, setSheetDetent] = useState<SheetDetent>('half');
@@ -88,14 +90,14 @@ export function App() {
   const [selectedLineDetail, setSelectedLineDetail] = useState<LineDetail | null>(null);
   const [nearbyStops, setNearbyStops] = useState<Stop[]>([]);
 
-  const [layers, setLayers] = useState<ActiveMapLayers>({
+  const [layers, setLayers] = useState<ActiveMapLayers>(() => ({
     trams: true,
-    culture: true,
+    culture: typeof window === 'undefined' ? true : window.innerWidth >= 768,
     kart38: false,
     parking: false,
     pharmacy: false,
     ticket: false,
-  });
+  }));
   const [kart38Points, setKart38Points] = useState<Kart38Point[]>([]);
   const [parkingPoints, setParkingPoints] = useState<CityServicePoint[]>([]);
   const [pharmacyPoints, setPharmacyPoints] = useState<CityServicePoint[]>([]);
@@ -487,64 +489,71 @@ export function App() {
         onRadarUpdated={setRadarHighlight}
       />
 
-      {/* MOBILE ZERO-OVERLAP 2-ROW FLOATING TOP BAR (< 768px, Dynamic Island / Notch Safe!) */}
-      <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3, ease: SWISS_EASE }}
-        className="md:hidden pointer-events-none absolute top-[calc(var(--safe-top)+10px)] left-[max(0.75rem,var(--safe-left))] right-[max(0.75rem,var(--safe-right))] z-20 space-y-2"
-      >
-        {/* Row 1: Brand + Live Count | 2D/3D + Theme */}
+      {/* MOBILE CLEAN ZERO-CLUTTER TOP BAR (< 768px, Dynamic Island / Notch Safe!) */}
+      <div className="md:hidden pointer-events-none absolute top-[calc(var(--safe-top)+10px)] left-[max(0.75rem,var(--safe-left))] right-[max(0.75rem,var(--safe-right))] z-20 space-y-2">
+        {/* Row 1: Brand | Compact 3D Toggle + Theme */}
         <div className="flex items-center justify-between gap-2">
           <div className="pointer-events-auto inline-flex items-center gap-2 pl-1.5 pr-3 h-10 rounded-full liquid-glass">
-            <span className="w-7 h-7 rounded-full bg-[#FFB300] text-[#0B0D12] font-mono-num font-extrabold text-xs flex items-center justify-center shadow-xs">
+            <span className="w-7 h-7 rounded-full bg-[#FFB300] text-[#0B0D12] font-mono-num font-extrabold text-xs flex items-center justify-center">
               38
             </span>
             <span className="text-[13px] font-extrabold tracking-tight text-[var(--ink-primary)]">Rota38</span>
-            <span className="inline-flex items-center gap-1 font-mono-num text-[10.5px] font-bold text-[var(--ink-secondary)]">
-              <LiveRadarDot active={Boolean(syncStatus?.tramsReady)} size="sm" />
-              {clock}
-            </span>
           </div>
 
           <div className="pointer-events-auto flex items-center gap-1.5 shrink-0">
-            {renderViewToggle('mobile-view-mode-pill')}
-            <motion.button
+            <button
               type="button"
-              whileTap={{ scale: 0.9, rotate: 20 }}
+              onClick={() => setViewMode((m) => (m === '3d' ? '2d' : '3d'))}
+              aria-label="2D veya 3D harita görünümü"
+              className={`h-10 px-3 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 transition-colors ${
+                viewMode === '3d'
+                  ? 'bg-[#FFB300] text-[#0B0D12]'
+                  : 'liquid-glass text-[var(--ink-primary)]'
+              }`}
+            >
+              {viewMode === '3d' ? <Box className="w-3.5 h-3.5" /> : <MapIcon className="w-3.5 h-3.5" />}
+              <span>{viewMode === '3d' ? '3D' : '2D'}</span>
+            </button>
+            <button
+              type="button"
               onClick={() => setIsDark((d) => !d)}
               aria-label="Açık veya koyu temaya geç"
               className="w-10 h-10 rounded-full liquid-glass flex items-center justify-center text-[var(--ink-primary)]"
             >
               {isDark ? <Sun className="w-4 h-4 text-[#FFB300]" /> : <Moon className="w-4 h-4" />}
-            </motion.button>
+            </button>
           </div>
         </div>
 
-        {/* Row 2: Explicitly Labeled Horizontally Scrollable Map Layers (ZERO overlap!) */}
-        <div className="pointer-events-auto flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-          {LAYER_PILLS.map(([key, lbl, Icon]) => {
+        {/* Row 2: Clean 3-Pill Map Layers (Fits 375px with ZERO right-edge clipping!) */}
+        <div className="pointer-events-auto flex items-center gap-1.5">
+          {(
+            [
+              ['trams', 'Tramvay', Layers],
+              ['kart38', 'Kart38', CreditCard],
+              ['pharmacy', 'Eczane', Cross],
+            ] as const
+          ).map(([key, lbl, Icon]) => {
             const active = layers[key];
             return (
-              <motion.button
+              <button
                 key={key}
                 type="button"
                 aria-label={`${lbl} harita katmanı`}
-                whileTap={{ scale: 0.94 }}
                 onClick={() => handleToggleLayer(key)}
-                className={`min-h-[36px] shrink-0 inline-flex items-center gap-1.5 px-3 rounded-full text-[11.5px] font-extrabold transition-all ${
+                className={`min-h-[34px] shrink-0 inline-flex items-center gap-1.5 px-3 rounded-full text-[11.5px] font-extrabold transition-colors ${
                   active
-                    ? 'bg-[#FFB300] text-[#0B0D12] shadow-md shadow-amber-500/20'
+                    ? 'bg-[#FFB300] text-[#0B0D12]'
                     : 'liquid-glass text-[var(--ink-primary)]'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5 shrink-0" />
                 <span>{lbl}</span>
-              </motion.button>
+              </button>
             );
           })}
         </div>
-      </motion.div>
+      </div>
 
       {/* DESKTOP FLOATING TOP CONTROLS (>= 768px) */}
       <motion.div

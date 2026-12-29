@@ -138,35 +138,58 @@ body,
   font-variant-numeric: tabular-nums;
 }
 
-/* Layered Frosted Glass & Tactile Cards */
+/* Layered Frosted Glass & Tactile Cards (Desktop glass, Mobile 60fps zero-nested-blur!) */
 .liquid-glass {
   background: var(--bg-elevated);
-  backdrop-filter: blur(26px) saturate(185%);
-  -webkit-backdrop-filter: blur(26px) saturate(185%);
+  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
   border: 1px solid var(--border-hairline);
   box-shadow: var(--shadow-pill);
 }
 
 .liquid-glass-sheet {
-  background: var(--bg-elevated);
-  backdrop-filter: blur(34px) saturate(190%);
-  -webkit-backdrop-filter: blur(34px) saturate(190%);
+  background: var(--bg-surface);
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
   border: 1px solid var(--border-hairline);
   box-shadow: var(--shadow-sheet);
 }
 
 .liquid-glass-chip {
   background: var(--bg-elevated);
-  backdrop-filter: blur(16px) saturate(180%);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
   border: 1px solid var(--border-hairline);
 }
 
 /* Apple iOS 26 Optical Liquid Glass Draggable Tab Bar */
 .apple-liquid-glass-bar {
-  backdrop-filter: blur(42px) saturate(215%);
-  -webkit-backdrop-filter: blur(42px) saturate(215%);
+  backdrop-filter: blur(22px) saturate(185%);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
   transition: box-shadow 220ms ease;
+}
+
+/* iPhone WKWebView 60fps Accelerator: eliminate triple-nested Metal backdrop-filter over WebGL map! */
+@media (max-width: 767px) {
+  .liquid-glass {
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    background: rgba(255, 255, 255, 0.94);
+  }
+  .dark .liquid-glass {
+    background: rgba(15, 23, 44, 0.94);
+  }
+  .liquid-glass-sheet {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: rgba(250, 251, 253, 0.985) !important;
+  }
+  .dark .liquid-glass-sheet {
+    background: rgba(11, 17, 34, 0.985) !important;
+  }
+  .apple-liquid-glass-bar,
+  .apple-liquid-lens {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
 }
 
 .apple-liquid-dark {
@@ -373,11 +396,85 @@ body,
   animation: walkDash 1.1s linear infinite;
 }
 
+@keyframes rotaVehicleGlide {
+  0% {
+    transform: translate3d(-18%, 0, 0);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  66% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 0.52;
+  }
+  92% {
+    opacity: 0.14;
+  }
+  100% {
+    transform: translate3d(92%, 0, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes rotaVehicleBob {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -1.5px, 0);
+  }
+}
+
+@keyframes rotaSignalPulse {
+  0%, 100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.rota-vehicle-track {
+  mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.5) 11%, #000 22%, #000 74%, rgba(0, 0, 0, 0.45) 88%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.5) 11%, #000 22%, #000 74%, rgba(0, 0, 0, 0.45) 88%, transparent 100%);
+}
+
+.rota-vehicle-glide {
+  will-change: transform, opacity;
+  animation: rotaVehicleGlide 9.2s linear infinite;
+}
+
+.rota-vehicle-glide-fast {
+  will-change: transform, opacity;
+  animation: rotaVehicleGlide 5.2s linear infinite;
+}
+
+.rota-vehicle-bob {
+  will-change: transform;
+  animation: rotaVehicleBob 1.7s ease-in-out infinite;
+}
+
+.rota-signal-arc-1 {
+  animation: rotaSignalPulse 1.6s ease-in-out infinite;
+}
+
+.rota-signal-arc-2 {
+  animation: rotaSignalPulse 1.6s ease-in-out 0.3s infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .solari-flap-cell,
   .live-radar-ring,
   .shimmer-block,
-  .walk-rail-animated {
+  .walk-rail-animated,
+  .rota-vehicle-glide,
+  .rota-vehicle-glide-fast,
+  .rota-vehicle-bob,
+  .rota-signal-arc-1,
+  .rota-signal-arc-2 {
     animation: none;
   }
 }

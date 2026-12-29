@@ -135,97 +135,75 @@ export function CityMobilityHub({
   const savings = singleMonthlyCost - bestSub.cost;
 
   const TABS: Array<{ id: HubSection; label: string; icon: typeof CreditCard }> = [
-    { id: 'culture', label: 'Kültür', icon: Landmark },
-    { id: 'passport', label: 'Pasaport', icon: Award },
+    { id: 'culture', label: 'Keşfet', icon: Landmark },
     { id: 'kart38', label: 'Kart38', icon: CreditCard },
-    { id: 'parking', label: 'Otopark', icon: Car },
     { id: 'pharmacy', label: 'Eczane', icon: Cross },
     { id: 'announcements', label: 'Duyuru', icon: Megaphone },
   ];
 
   return (
-    <div className="space-y-3.5">
-      {/* Sub-Navigation Pills with subtle right-edge scroll cue */}
-      <div className="relative">
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 pr-6">
+    <div className="space-y-3">
+      {/* Clean 4-Column Full-Fit Sub-Tabs (ZERO clipped tabs on iPhone SE!) */}
+      <div className="grid grid-cols-4 gap-1.5">
         {TABS.map((t) => {
           const Icon = t.icon;
-          const active = section === t.id;
+          const active = section === t.id || (t.id === 'culture' && section === 'passport');
           return (
-            <motion.button
+            <button
               key={t.id}
               type="button"
-              whileTap={{ scale: 0.94 }}
               onClick={() => setSection(t.id)}
-              className={`relative isolate min-h-[38px] shrink-0 inline-flex items-center gap-1.5 px-3.5 rounded-full text-xs font-extrabold transition-colors ${
+              className={`min-h-[36px] inline-flex items-center justify-center gap-1 px-2 rounded-xl text-[11.5px] font-extrabold transition-colors ${
                 active
-                  ? 'text-[#0B0D12]'
+                  ? 'bg-[#FFB300] text-[#0B0D12]'
                   : 'bg-[var(--bg-card)] text-[var(--ink-secondary)] border border-[var(--border-hairline)]'
               }`}
             >
-              {active && (
-                <motion.span
-                  layoutId="city-hub-tab"
-                  transition={SWISS_SPRING}
-                  className="absolute inset-0 rounded-full bg-[#FFB300] shadow-sm z-0"
-                />
-              )}
-              <span className="relative z-10 inline-flex items-center gap-1.5">
-                <Icon className="w-3.5 h-3.5" /> {t.label}
-              </span>
-            </motion.button>
+              <Icon className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">{t.label}</span>
+            </button>
           );
         })}
-        </div>
-        <div
-          className="pointer-events-none absolute right-0 top-0 bottom-0 w-7"
-          style={{
-            background: isDark
-              ? 'linear-gradient(90deg, transparent, rgba(13,20,38,0.94))'
-              : 'linear-gradient(90deg, transparent, rgba(255,255,255,0.92))',
-          }}
-        />
       </div>
 
       {section === 'culture' && (
-          <motion.div
-            key="culture"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.2, ease: SWISS_EASE }}
-            className="space-y-3"
-          >
-            {/* Panoramic Studio 3D Kayseri & Erciyes Cultural Heritage Hero */}
-            <div className="relative rounded-3xl overflow-hidden border border-[#FFB300]/30 text-white h-[156px] shadow-lg select-none bg-[#0D111A]">
-              <motion.img
+          <div className="space-y-3">
+            {/* Static 60fps Panoramic Studio 3D Kayseri & Erciyes Hero (zero GPU zoom lag!) */}
+            <div className="relative rounded-3xl overflow-hidden border border-[#FFB300]/30 text-white h-[144px] shadow-md select-none bg-[#0D111A]">
+              <img
                 src={isDark ? STUDIO_3D_ASSETS.kayseriNight : STUDIO_3D_ASSETS.kayseriDay}
-                alt="Kayseri ve Erciyes 3D Panoraması"
+                alt="Kayseri ve Erciyes"
                 decoding="async"
                 draggable={false}
-                animate={{ scale: [1.02, 1.07, 1.02] }}
-                transition={{ duration: 24, repeat: Infinity, ease: 'easeInOut' }}
                 className="absolute inset-0 w-full h-full object-cover object-center"
               />
               <div
                 className="pointer-events-none absolute inset-0"
                 style={{
                   background: isDark
-                    ? 'linear-gradient(180deg, rgba(10,13,20,0.52) 0%, rgba(10,13,20,0.16) 44%, rgba(10,13,20,0.88) 100%)'
-                    : 'linear-gradient(180deg, rgba(15,23,42,0.34) 0%, rgba(15,23,42,0.06) 44%, rgba(15,23,42,0.82) 100%)',
+                    ? 'linear-gradient(180deg, rgba(10,13,20,0.48) 0%, rgba(10,13,20,0.12) 44%, rgba(10,13,20,0.88) 100%)'
+                    : 'linear-gradient(180deg, rgba(15,23,42,0.3) 0%, rgba(15,23,42,0.04) 44%, rgba(15,23,42,0.82) 100%)',
                 }}
               />
-              <div className="relative z-10 h-full p-4 flex flex-col justify-between">
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-md border border-white/15 font-mono-num text-[9.5px] font-extrabold uppercase tracking-[0.14em] text-[#FFB300]">
-                    <Mountain className="w-3 h-3" /> Selçuklu · Mimar Sinan · Erciyes
+              <div className="relative z-10 h-full p-3.5 flex flex-col justify-between">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/55 border border-white/15 font-mono-num text-[9.5px] font-extrabold uppercase tracking-[0.12em] text-[#FFB300]">
+                    <Mountain className="w-3 h-3" /> Kayseri · Erciyes
                   </span>
+                  <button
+                    type="button"
+                    onClick={() => setSection('passport')}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFB300] text-[#0B0D12] text-[10.5px] font-extrabold"
+                  >
+                    <Award className="w-3 h-3" /> Pasaport
+                  </button>
                 </div>
                 <div>
-                  <div className="text-[17px] font-extrabold tracking-tight drop-shadow-sm">
-                    Kayseri Kültür & Miras Rehberi
+                  <div className="text-[16px] font-extrabold tracking-tight">
+                    Kayseri Kültür Rehberi
                   </div>
                   <div className="text-[11px] text-white/85 font-medium mt-0.5">
-                    {culturalLandmarks.length} ikonik 3D eser · Selçuklu’dan Kültepe’ye tek dokunuşla ulaş.
+                    {culturalLandmarks.length} tarihi eser · Tek dokunuşla ulaş.
                   </div>
                 </div>
               </div>
@@ -389,7 +367,7 @@ export function CityMobilityHub({
                 KAYBİS istasyon dolulukları oturum korumalı olduğundan Paybis / Kayseri Ulaşım uygulaması üzerinden QR ile anlık izlenir.
               </p>
             </div>
-          </motion.div>
+          </div>
         )}
 
         {section === 'passport' && (

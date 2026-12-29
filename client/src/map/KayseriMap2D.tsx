@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import maplibregl from 'maplibre-gl';
 import { motion } from 'framer-motion';
 import { Compass, GraduationCap, Landmark, Mountain } from 'lucide-react';
@@ -102,7 +102,7 @@ const CAMERA_PRESETS = [
  * - Height-clamped warm Anatolian OSM 3D buildings, luminous vector route lines,
  *   smoothly gliding live GPS badges, and crisp Studio 3D .webp Cultural Heritage medallions!
  */
-export function KayseriMap2D({
+export const KayseriMap2D = memo(function KayseriMap2D({
   isDark,
   viewMode,
   tramNetwork,
@@ -166,6 +166,7 @@ export function KayseriMap2D({
         (l) => 'source-layer' in l && l['source-layer'] === 'building',
       );
       if (buildingSource && 'source' in buildingSource && buildingSource.source && !map.getLayer('rota38-3d-buildings')) {
+        const isMobile = window.innerWidth < 768;
         const labelLayerId = style.layers?.find(
           (l) => l.type === 'symbol' && l.layout && 'text-field' in l.layout,
         )?.id;
@@ -175,7 +176,7 @@ export function KayseriMap2D({
             source: buildingSource.source,
             'source-layer': 'building',
             type: 'fill-extrusion',
-            minzoom: 12.8,
+            minzoom: isMobile ? 14.6 : 12.8,
             paint: {
               'fill-extrusion-color': snap.isDark
                 ? [
@@ -207,7 +208,7 @@ export function KayseriMap2D({
               'fill-extrusion-height': ['min', ['coalesce', ['get', 'render_height'], 10], 52],
               'fill-extrusion-base': ['min', ['coalesce', ['get', 'render_min_height'], 0], 40],
               'fill-extrusion-opacity': snap.isDark ? 0.72 : 0.68,
-              'fill-extrusion-vertical-gradient': true,
+              'fill-extrusion-vertical-gradient': !isMobile,
             },
           },
           labelLayerId,
@@ -378,6 +379,7 @@ export function KayseriMap2D({
     styleReadyRef.current = false;
     currentStyleDarkRef.current = isDark;
 
+    const isMobile = window.innerWidth < 768;
     const map = new maplibregl.Map({
       container: el,
       style: isDark ? STYLE_DARK : STYLE_LIGHT,
@@ -385,7 +387,8 @@ export function KayseriMap2D({
       zoom: viewMode === '3d' ? 14.3 : 12.9,
       pitch: viewMode === '3d' ? 48 : 0,
       bearing: viewMode === '3d' ? -14 : 0,
-      maxPitch: 64,
+      maxPitch: 60,
+      pixelRatio: isMobile ? Math.min(window.devicePixelRatio || 1, 2) : window.devicePixelRatio || 1,
       attributionControl: false,
     });
 
@@ -645,72 +648,22 @@ export function KayseriMap2D({
       });
     }
 
-    const flatPath: Array<{ coord: [number, number]; color: string }> = [];
-    for (const item of allLegs) {
-      for (const c of item.coords) {
-        flatPath.push({ coord: c, color: item.color });
-      }
+    // Instant crisp vector route render (zero 60fps GeoJSON setData() worker thrashing on iPhone!)
+    const walkFeatures: GeoJSON.Feature[] = [];
+    const transitFeatures: GeoJSON.Feature[] = [];
+    for (const { leg, coords, color } of allLegs) {
+      if (coords.length < 2) continue;
+      const feat: GeoJSON.Feature = {
+        type: 'Feature',
+        properties: { color },
+        geometry: { type: 'LineString', coordinates: coords },
+      };
+      if (leg.mode === 'WALK') walkFeatures.push(feat);
+      else transitFeatures.push(feat);
     }
-
-    const t0 = performance.now();
-    const totalPts = Math.max(2, flatPath.length);
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    const stepDraw = (now: number) => {
-      const progress = prefersReduced ? 1 : Math.min(1, (now - t0) / 560);
-      const ease = 1 - Math.pow(1 - progress, 3);
-      let budget = Math.max(2, Math.round(totalPts * ease));
-
-      const walkFeatures: GeoJSON.Feature[] = [];
-      const transitFeatures: GeoJSON.Feature[] = [];
-
-      for (const { leg, coords, color } of allLegs) {
-        if (budget <= 1) break;
-        const take = Math.min(coords.length, budget);
-        const slice = coords.slice(0, take);
-        budget -= take;
-        if (slice.length < 2) continue;
-        const feat: GeoJSON.Feature = {
-          type: 'Feature',
-          properties: { color },
-          geometry: { type: 'LineString', coordinates: slice },
-        };
-        if (leg.mode === 'WALK') walkFeatures.push(feat);
-        else transitFeatures.push(feat);
-      }
-
-      walkSrc.setData({ type: 'FeatureCollection', features: walkFeatures });
-      transitSrc.setData({ type: 'FeatureCollection', features: transitFeatures });
-
-      if (progress < 1) {
-        drawAnimRef.current = requestAnimationFrame(stepDraw);
-      } else if (!prefersReduced && flatPath.length > 2) {
-        const startPulse = performance.now();
-        const animateTracer = (ts: number) => {
-          const cycle = ((ts - startPulse) % 10200) / 10200;
-          const exactIdx = cycle * (flatPath.length - 1);
-          const i0 = Math.floor(exactIdx);
-          const i1 = Math.min(flatPath.length - 1, i0 + 1);
-          const f = exactIdx - i0;
-          const lng = flatPath[i0].coord[0] + (flatPath[i1].coord[0] - flatPath[i0].coord[0]) * f;
-          const lat = flatPath[i0].coord[1] + (flatPath[i1].coord[1] - flatPath[i0].coord[1]) * f;
-          tracerSrc.setData({
-            type: 'FeatureCollection',
-            features: [
-              {
-                type: 'Feature',
-                properties: { color: flatPath[i0].color },
-                geometry: { type: 'Point', coordinates: [lng, lat] },
-              },
-            ],
-          });
-          pulseAnimRef.current = requestAnimationFrame(animateTracer);
-        };
-        pulseAnimRef.current = requestAnimationFrame(animateTracer);
-      }
-    };
-
-    drawAnimRef.current = requestAnimationFrame(stepDraw);
+    walkSrc.setData({ type: 'FeatureCollection', features: walkFeatures });
+    transitSrc.setData({ type: 'FeatureCollection', features: transitFeatures });
+    tracerSrc.setData({ type: 'FeatureCollection', features: [] });
   }, [activeItinerary, styleRevision]);
 
   // Dedicated Persistent User GPS Dot (smooth position update, ZERO blinking!)
@@ -824,10 +777,10 @@ export function KayseriMap2D({
         el.title = `${lm.name} (${lm.era})`;
         el.style.cssText = `display:inline-flex;flex-direction:column;align-items:center;gap:2px;background:transparent;border:none;padding:0;cursor:pointer;`;
         el.innerHTML = `
-          <div style="width:${showCompact ? 40 : 48}px;height:${showCompact ? 40 : 48}px;border-radius:14px;background:${isDark ? 'rgba(18,22,32,0.88)' : 'rgba(255,255,255,0.94)'};border:1.5px solid rgba(255,179,0,0.72);box-shadow:0 8px 20px rgba(0,0,0,${isDark ? '0.52' : '0.2'});display:flex;align-items:center;justify-content:center;padding:3px;backdrop-filter:blur(10px);transition:transform 160ms ease;">
-            <img src="${artSrc}" alt="${lm.shortName}" style="width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 5px rgba(0,0,0,0.35));pointer-events:none;" />
+          <div style="width:${showCompact ? 38 : 44}px;height:${showCompact ? 38 : 44}px;border-radius:12px;background:${isDark ? '#131b31' : '#ffffff'};border:1.5px solid rgba(255,179,0,0.75);box-shadow:0 4px 12px rgba(0,0,0,${isDark ? '0.45' : '0.18'});display:flex;align-items:center;justify-content:center;padding:3px;">
+            <img src="${artSrc}" alt="${lm.shortName}" style="width:100%;height:100%;object-fit:contain;pointer-events:none;" />
           </div>
-          <span style="padding:2px 7px;border-radius:999px;background:${isDark ? 'rgba(13,16,24,0.92)' : 'rgba(255,255,255,0.96)'};color:${isDark ? '#F5F7FB' : '#0D1016'};border:1px solid ${isDark ? 'rgba(255,255,255,0.14)' : 'rgba(13,16,22,0.12)'};box-shadow:0 3px 10px rgba(0,0,0,0.22);font-family:'Plus Jakarta Sans',sans-serif;font-size:10px;font-weight:800;white-space:nowrap;">${lm.shortName}</span>
+          <span style="padding:2px 7px;border-radius:999px;background:${isDark ? '#0d1426' : '#ffffff'};color:${isDark ? '#F8FAFF' : '#0D1016'};border:1px solid ${isDark ? 'rgba(148,179,255,0.2)' : 'rgba(13,16,22,0.12)'};font-family:'Plus Jakarta Sans',sans-serif;font-size:10px;font-weight:800;white-space:nowrap;">${lm.shortName}</span>
         `;
         el.onclick = () => {
           const pop = new maplibregl.Popup({ offset: 18 })
@@ -1020,4 +973,4 @@ export function KayseriMap2D({
       </motion.div>
     </div>
   );
-}
+});

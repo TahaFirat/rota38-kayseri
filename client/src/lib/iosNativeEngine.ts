@@ -786,15 +786,19 @@ function runOnDeviceRaptor(
   for (const s of pack.stopsList) {
     const key = makeStopKey(s.type, s.code);
     if (!pack.patternsByStopKey.has(key)) continue;
-    const dF = haversineMeters(params.fromLat, params.fromLng, s.lat, s.lng);
-    if (dF <= maxOrig) {
-      const road = Math.round(dF * 1.18);
-      origStops.push({ stopKey: key, distM: road, walkSec: estWalkSec(road, params.walkPace) });
+    if (Math.abs(params.fromLat - s.lat) <= 0.015 && Math.abs(params.fromLng - s.lng) <= 0.02) {
+      const dF = haversineMeters(params.fromLat, params.fromLng, s.lat, s.lng);
+      if (dF <= maxOrig) {
+        const road = Math.round(dF * 1.18);
+        origStops.push({ stopKey: key, distM: road, walkSec: estWalkSec(road, params.walkPace) });
+      }
     }
-    const dT = haversineMeters(params.toLat, params.toLng, s.lat, s.lng);
-    if (dT <= maxDest) {
-      const road = Math.round(dT * 1.18);
-      destMap.set(key, { distM: road, walkSec: estWalkSec(road, params.walkPace) });
+    if (Math.abs(params.toLat - s.lat) <= 0.015 && Math.abs(params.toLng - s.lng) <= 0.02) {
+      const dT = haversineMeters(params.toLat, params.toLng, s.lat, s.lng);
+      if (dT <= maxDest) {
+        const road = Math.round(dT * 1.18);
+        destMap.set(key, { distM: road, walkSec: estWalkSec(road, params.walkPace) });
+      }
     }
   }
   origStops.sort((a, b) => a.distM - b.distM);
@@ -1269,7 +1273,7 @@ async function materializeOnDevice(
       transferCount: Math.max(0, transitLegs.length - 1),
       hasLiveData,
       campusRingHint: touchesCampus
-        ? 'Fakülte içi devam: #916 Tıp Fakültesi durağından 552 / 555 / 556 hatları veya ERÜ Kampüs İçi Ücretsiz Ring ile tüm fakültelere geçebilirsin.'
+        ? 'Kampüs içi: 552 / 555 veya ücretsiz ERÜ Ring ile tüm fakültelere geçebilirsin.'
         : undefined,
       leaveInMin,
       timing,

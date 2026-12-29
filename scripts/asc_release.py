@@ -80,15 +80,23 @@ def cancel_active_review_if_needed(token: str, app_id: str) -> None:
 
 def ensure_editable_version(token: str, app_id: str, marketing_version: str) -> str:
     versions: List[Dict[str, Any]] = asc_req("GET", f"/apps/{app_id}/appStoreVersions?filter[platform]=IOS&limit=10", token).get("data", [])
-    editable = {"PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "WAITING_FOR_REVIEW"}
+    editable = {"PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED"}
     for ver in versions:
         attrs = ver.get("attributes", {})
         v_str = attrs.get("versionString")
         state = attrs.get("appStoreState")
+        print(f"[ASC] Version {v_str} (id={ver['id']}): state={state}")
         if v_str == marketing_version and state == "READY_FOR_SALE":
             raise RuntimeError(f"Version {marketing_version} is already READY_FOR_SALE. Bump MARKETING_VERSION first.")
-        if v_str == marketing_version and state == "WAITING_FOR_REVIEW":
+        if state == "WAITING_FOR_REVIEW":
+            print(f"[ASC] Canceling active WAITING_FOR_REVIEW submission for version {v_str} so new build can attach...")
             cancel_active_review_if_needed(token, app_id)
+            for _ in range(12):
+                cur_state = asc_req("GET", f"/appStoreVersions/{ver['id']}", token).get("data", {}).get("attributes", {}).get("appStoreState")
+                print(f"[ASC] Version {v_str} post-cancel state={cur_state}")
+                if cur_state in editable:
+                    break
+                time.sleep(5)
             return ver["id"]
         if state in editable:
             return ver["id"]

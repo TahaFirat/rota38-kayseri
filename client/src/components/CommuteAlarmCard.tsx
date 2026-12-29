@@ -79,8 +79,8 @@ export function CommuteAlarmCard({ itinerary, onStartGoMode }: CommuteAlarmCardP
             <AlarmClock className="w-3.5 h-3.5 shrink-0" />
             <span>
               {t?.targetArriveBy
-                ? `${t.targetArriveBy} varışı için kesin zaman planın`
-                : 'Kapıdan kapıya kesin saat planın'}
+                ? `${t.targetArriveBy} varışı`
+                : 'Zaman Planı'}
             </span>
           </div>
 
@@ -130,9 +130,7 @@ export function CommuteAlarmCard({ itinerary, onStartGoMode }: CommuteAlarmCardP
 
       {/* Interactive Prep / Wake-Up Duration Selector */}
       <div className="space-y-1.5">
-        <div className="text-[11px] font-bold text-[var(--ink-secondary)]">
-          Hazırlanman kaç dakika sürer?
-        </div>
+        <div className="text-[11px] font-bold text-[var(--ink-secondary)]">Hazırlık süresi</div>
         <div className="grid grid-cols-5 gap-1.5">
           {PREP_OPTIONS.map((opt) => {
             const active = prepMin === opt.min;
